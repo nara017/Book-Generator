@@ -112,15 +112,20 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    #cover {
-      width: 155px;
-      height: 232px;
-      object-fit: cover;
-      border-radius: 8px 12px 12px 8px;
-      box-shadow: -4px 8px 20px rgba(0, 0, 0, 0.22);
-      margin: 0 auto 18px;
+    #cover-wrapper {
       display: none;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    #cover {
+      width: 160px;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 6px 12px 12px 6px;
+      box-shadow: -5px 10px 22px rgba(0, 0, 0, 0.25);
       background: var(--desc-bg);
+      border: 1px solid var(--border);
     }
 
     #book-title {
@@ -144,7 +149,7 @@
       line-height: 1.58;
       color: var(--text-main);
       margin-bottom: 24px;
-      max-height: 135px;
+      max-height: 140px;
       overflow-y: auto;
       text-align: left;
       background: var(--desc-bg);
@@ -207,7 +212,9 @@
     </select>
 
     <div id="book-container" class="book-display">
-      <img id="cover" alt="Book cover" />
+      <div id="cover-wrapper">
+        <img id="cover" alt="Book cover" />
+      </div>
       <div id="book-title">Opening the library...</div>
       <div id="book-author"></div>
       <div id="book-desc" style="display:none;"></div>
@@ -235,26 +242,29 @@
       const titleEl = document.getElementById("book-title");
       const authorEl = document.getElementById("book-author");
       const descEl = document.getElementById("book-desc");
+      const coverWrapper = document.getElementById("cover-wrapper");
       const coverEl = document.getElementById("cover");
 
       btn.disabled = true;
       titleEl.textContent = "Searching the shelves...";
       authorEl.textContent = "";
       descEl.style.display = "none";
-      coverEl.style.display = "none";
+      coverWrapper.style.display = "none";
 
       try {
-        const randomOffset = Math.floor(Math.random() * 120);
-        const subjectUrl = `https://openlibrary.org{subject}.json?limit=25&offset=${randomOffset}`;
+        const randomOffset = Math.floor(Math.random() * 60);
+        const subjectUrl = "https://openlibrary.org" + subject + ".json?limit=25&offset=" + randomOffset;
         const res = await fetch(subjectUrl);
+        if (!res.ok) throw new Error("Network error");
         const data = await res.json();
 
         const works = data.works || [];
+        if (works.length === 0) throw new Error("No books found");
+
         const booksWithCovers = works.filter(b => b.cover_id);
         const pool = booksWithCovers.length > 0 ? booksWithCovers : works;
         const book = pool[Math.floor(Math.random() * pool.length)];
 
-        // Re-trigger fade-in animation
         container.classList.remove("book-display");
         void container.offsetWidth;
         container.classList.add("book-display");
@@ -265,11 +275,11 @@
           : "Unknown Author";
 
         if (book.cover_id) {
-          coverEl.src = `https://openlibrary.org{book.cover_id}-M.jpg`;
-          coverEl.style.display = "block";
+          coverEl.src = "https://openlibrary.org" + book.cover_id + "-L.jpg";
+          coverWrapper.style.display = "flex";
         }
 
-        const workRes = await fetch(`https://openlibrary.org${book.key}.json`);
+        const workRes = await fetch("https://openlibrary.org" + book.key + ".json");
         const workData = await workRes.json();
 
         let description = "No description available for this edition.";
