@@ -3,64 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Random Book Picker</title>
+  <title>Your Next Read</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f6f1e9;
+      --card-bg: #fffdf9;
+      --text-main: #2c241e;
+      --text-muted: #736558;
+      --accent: #8c4a32;
+      --accent-hover: #703925;
+      --border: #e6dccf;
+      --desc-bg: #f7f2ea;
+      --shadow: 0 14px 36px rgba(44, 36, 30, 0.09);
+    }
+
+    body.dark {
+      --bg: #171412;
+      --card-bg: #221e1b;
+      --text-main: #f2ebe1;
+      --text-muted: #a6998c;
+      --accent: #d4845e;
+      --accent-hover: #e09672;
+      --border: #36302b;
+      --desc-bg: #1b1815;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
       margin: 0;
-      background: #f5f5f7;
-      color: #1d1d1f;
+      background: var(--bg);
+      color: var(--text-main);
       text-align: center;
       padding: 20px;
+      transition: background 0.3s ease, color 0.3s ease;
     }
+
     .card {
-      background: #ffffff;
-      padding: 32px;
-      border-radius: 18px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      max-width: 400px;
+      background: var(--card-bg);
+      padding: 28px 24px 30px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      max-width: 430px;
       width: 100%;
+      position: relative;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
-    h1 { font-size: 1.2rem; color: #6e6e73; margin-bottom: 16px; }
-    #book-title { font-size: 1.8rem; font-weight: 700; margin: 20px 0; }
-    button {
-      background: #0071e3;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      font-size: 1rem;
-      border-radius: 980px;
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      background: var(--desc-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
+      width: auto;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--desc-bg);
+      color: var(--text-main);
+      margin-bottom: 22px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .book-display {
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #cover {
+      width: 155px;
+      height: 232px;
+      object-fit: cover;
+      border-radius: 8px 12px 12px 8px;
+      box-shadow: -4px 8px 20px rgba(0, 0, 0, 0.22);
+      margin: 0 auto 18px;
+      display: none;
+      background: var(--desc-bg);
+    }
+
+    #book-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 6px 0 6px;
+    }
+
+    #book-author {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    #book-desc {
+      font-size: 0.91rem;
+      line-height: 1.58;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      max-height: 135px;
+      overflow-y: auto;
+      text-align: left;
+      background: var(--desc-bg);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 14px 26px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn:active { transform: scale(0.98); }
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Your Next Read</h1>
-    <div id="book-title">Picking a book...</div>
-    <button onclick="pickBook()">Pick Another</button>
+    <div class="top-bar">
+      <span class="eyebrow">Curated Shelf</span>
+      <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+
+    <select id="genre-select" onchange="pickBook()">
+      <optgroup label="Moods &amp; Vibes">
+        <option value="cozy">Cozy &amp; Comforting</option>
+        <option value="dark_academia">Dark Academia &amp; Moody</option>
+        <option value="short_stories">Quick &amp; Bite-Sized (Short Stories)</option>
+        <option value="magic_realism">Dreamy &amp; Magical Realism</option>
+        <option value="dystopian">Gritty &amp; Dystopian</option>
+        <option value="humor">Lighthearted &amp; Funny</option>
+      </optgroup>
+      <optgroup label="Genres">
+        <option value="fiction">General Fiction</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="science_fiction">Science Fiction</option>
+        <option value="mystery">Mystery &amp; Thriller</option>
+        <option value="romance">Romance</option>
+        <option value="horror">Horror &amp; Gothic</option>
+        <option value="historical_fiction">Historical Fiction</option>
+        <option value="manga">Manga &amp; Graphic Novels</option>
+        <option value="poetry">Poetry</option>
+        <option value="psychology">Psychology &amp; Mind</option>
+        <option value="philosophy">Philosophy</option>
+      </optgroup>
+    </select>
+
+    <div id="book-container" class="book-display">
+      <img id="cover" alt="Book cover" />
+      <div id="book-title">Opening the library...</div>
+      <div id="book-author"></div>
+      <div id="book-desc" style="display:none;"></div>
+    </div>
+
+    <button class="primary-btn" id="pick-btn" onclick="pickBook()">Pick Another Book</button>
   </div>
 
   <script>
-    const books = [
-      "Project Hail Mary — Andy Weir",
-      "Piranesi — Susanna Clarke",
-      "The Secret History — Donna Tartt",
-      "Dune — Frank Herbert",
-      "Circe — Madeline Miller"
-    ];
-
-    function pickBook() {
-      const randomIndex = Math.floor(Math.random() * books.length);
-      document.getElementById("book-title").textContent = books[randomIndex];
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      document.getElementById("theme-btn").textContent = isDark ? "Light Mode" : "Dark Mode";
+      localStorage.setItem("bookTheme", isDark ? "dark" : "light");
     }
 
-    // Automatically pick a book as soon as the NFC tag opens the page
+    if (localStorage.getItem("bookTheme") === "dark") {
+      document.body.classList.add("dark");
+      document.getElementById("theme-btn").textContent = "Light Mode";
+    }
+
+    async function pickBook() {
+      const subject = document.getElementById("genre-select").value;
+      const btn = document.getElementById("pick-btn");
+      const container = document.getElementById("book-container");
+      const titleEl = document.getElementById("book-title");
+      const authorEl = document.getElementById("book-author");
+      const descEl = document.getElementById("book-desc");
+      const coverEl = document.getElementById("cover");
+
+      btn.disabled = true;
+      titleEl.textContent = "Searching the shelves...";
+      authorEl.textContent = "";
+      descEl.style.display = "none";
+      coverEl.style.display = "none";
+
+      try {
+        const randomOffset = Math.floor(Math.random() * 120);
+        const subjectUrl = `https://openlibrary.org{subject}.json?limit=25&offset=${randomOffset}`;
+        const res = await fetch(subjectUrl);
+        const data = await res.json();
+
+        const works = data.works || [];
+        const booksWithCovers = works.filter(b => b.cover_id);
+        const pool = booksWithCovers.length > 0 ? booksWithCovers : works;
+        const book = pool[Math.floor(Math.random() * pool.length)];
+
+        // Re-trigger fade-in animation
+        container.classList.remove("book-display");
+        void container.offsetWidth;
+        container.classList.add("book-display");
+
+        titleEl.textContent = book.title;
+        authorEl.textContent = book.authors && book.authors.length > 0
+          ? "by " + book.authors.map(a => a.name).join(", ")
+          : "Unknown Author";
+
+        if (book.cover_id) {
+          coverEl.src = `https://openlibrary.org{book.cover_id}-M.jpg`;
+          coverEl.style.display = "block";
+        }
+
+        const workRes = await fetch(`https://openlibrary.org${book.key}.json`);
+        const workData = await workRes.json();
+
+        let description = "No description available for this edition.";
+        if (typeof workData.description === "string") {
+          description = workData.description;
+        } else if (workData.description && workData.description.value) {
+          description = workData.description.value;
+        }
+
+        descEl.textContent = description;
+        descEl.style.display = "block";
+      } catch (err) {
+        titleEl.textContent = "Couldn't reach the library";
+        authorEl.textContent = "Tap again to retry.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     pickBook();
   </script>
 </body>
