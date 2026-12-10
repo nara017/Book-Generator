@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your Next Read</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --bg: #f6f1e9;
@@ -35,7 +32,7 @@
     * { box-sizing: border-box; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -91,7 +88,6 @@
     select {
       width: 100%;
       padding: 12px 14px;
-      font-family: 'Inter', sans-serif;
       font-size: 0.96rem;
       font-weight: 500;
       border-radius: 14px;
@@ -129,7 +125,7 @@
     }
 
     #book-title {
-      font-family: 'Lora', Georgia, serif;
+      font-family: Georgia, "Times New Roman", serif;
       font-size: 1.5rem;
       font-weight: 700;
       line-height: 1.28;
@@ -137,7 +133,7 @@
     }
 
     #book-author {
-      font-family: 'Lora', Georgia, serif;
+      font-family: Georgia, "Times New Roman", serif;
       font-style: italic;
       font-size: 1rem;
       color: var(--text-muted);
@@ -163,7 +159,6 @@
       color: #ffffff;
       border: none;
       padding: 14px 26px;
-      font-family: 'Inter', sans-serif;
       font-size: 1rem;
       font-weight: 600;
       border-radius: 999px;
@@ -224,6 +219,9 @@
   </div>
 
   <script>
+    const API_HOST = ["https:", "", "openlibrary.org"].join("/");
+    const COVER_HOST = ["https:", "", "covers.openlibrary.org"].join("/");
+
     function toggleTheme() {
       const isDark = document.body.classList.toggle("dark");
       document.getElementById("theme-btn").textContent = isDark ? "Light Mode" : "Dark Mode";
@@ -252,8 +250,8 @@
       coverWrapper.style.display = "none";
 
       try {
-        const randomOffset = Math.floor(Math.random() * 60);
-        const subjectUrl = "https://openlibrary.org" + subject + ".json?limit=25&offset=" + randomOffset;
+        const randomOffset = Math.floor(Math.random() * 50);
+        const subjectUrl = [API_HOST, "subjects", subject + ".json?limit=25&offset=" + randomOffset].join("/");
         const res = await fetch(subjectUrl);
         if (!res.ok) throw new Error("Network error");
         const data = await res.json();
@@ -275,11 +273,11 @@
           : "Unknown Author";
 
         if (book.cover_id) {
-          coverEl.src = "https://openlibrary.org" + book.cover_id + "-L.jpg";
+          coverEl.src = [COVER_HOST, "b", "id", book.cover_id + "-L.jpg"].join("/");
           coverWrapper.style.display = "flex";
         }
 
-        const workRes = await fetch("https://openlibrary.org" + book.key + ".json");
+        const workRes = await fetch(API_HOST + book.key + ".json");
         const workData = await workRes.json();
 
         let description = "No description available for this edition.";
@@ -300,6 +298,9 @@
     }
 
     pickBook();
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
